@@ -543,52 +543,43 @@
             {% if rotation_analysis.rotations %}
             <div class="rotation-cycles">
                 <h3 class="section-subtitle">Detected Rotation Cycles</h3>
-                <p class="text-muted">Each row represents one complete rotation of picks</p>
+                <p class="text-muted">A new cycle starts when a member picks for a second time</p>
 
                 <div class="table-wrapper">
-                    <table class="analytics-table">
+                    <table class="analytics-table collapsible-table" data-show-limit="5">
                         <thead>
                             <tr>
                                 <th>Cycle</th>
                                 <th>Picking Order</th>
-                                <th>Quality</th>
+                                <th>Coverage</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for rotation in rotation_analysis.rotations %}
-                            <tr>
+                            <tr class="collapsible-row" data-row-index="{{ forloop.counter }}">
                                 <td>{{ forloop.counter }}</td>
                                 <td>
                                     {% for picker_id in rotation.picks %}
-                                    <span class="badge {% if rotation.is_clean %}badge-success{% else %}badge-secondary{% endif %}">
+                                    <span class="badge {% if rotation.is_complete %}badge-success{% else %}badge-secondary{% endif %}">
                                         {{ picker_id|get_username_from_id:group }}
                                     </span>
                                     {% endfor %}
                                 </td>
                                 <td>
-                                    <small>
-                                        Balance: {{ rotation.balance|floatformat:2 }}<br>
-                                        Coverage: {{ rotation.coverage|floatformat:2 }}
-                                    </small>
+                                    <small>{{ rotation.coverage|floatformat:2 }}</small>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-
-                {% for rotation in rotation_analysis.rotations %}
-                    {% if rotation.sub_patterns.pairs %}
-                    <div class="cycle-pairs">
-                        <strong>Cycle {{ forloop.counter }} common pairs:</strong>
-                        {% for pair in rotation.sub_patterns.pairs %}
-                        <span class="badge badge-info">
-                            {{ pair.0|get_username_from_id:group }} → {{ pair.1|get_username_from_id:group }}
-                        </span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                {% endfor %}
+                <div class="table-toggle-container" style="display: none;">
+                    <button class="btn-toggle-table btn btn-secondary btn-sm">
+                        <i class="bi bi-chevron-down"></i>
+                        <span class="toggle-text">Show More</span>
+                    </button>
+                </div>
+            </div>
             {% endif %}
 
             {% if rotation_analysis.non_participating %}

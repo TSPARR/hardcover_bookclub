@@ -419,7 +419,6 @@ def analyze_rotation(book_sequence, members, group):
             "participation_stats": participation_stats,
             "rotations": [],
             "rotation_count": 0,
-            "avg_balance": 0,
             "avg_coverage": 0,
             "non_participating": list({member.id for member in members}),
         }
@@ -439,7 +438,6 @@ def analyze_rotation(book_sequence, members, group):
             "participation_stats": participation_stats,
             "rotations": [],
             "rotation_count": 0,
-            "avg_balance": 0,
             "avg_coverage": 0,
             "non_participating": list(
                 {member.id for member in members} - set(picker_sequence)
@@ -449,64 +447,17 @@ def analyze_rotation(book_sequence, members, group):
     # Get all member IDs for reference
     member_ids = {member.id for member in members}
 
-    # Find all the unique pickers that have participated
-    unique_pickers = set(picker_sequence)
-
-    # APPROACH: Detect natural groupings with balanced sizes
-    min_rotation_size = max(
-        3, min(len(members) // 2, 4)
-    )  # Minimum size for a meaningful rotation
-    max_rotation_size = max(
-        len(members) + 2, min(len(members) * 2, 10)
-    )  # Allow some flexibility but cap the max
-
+    # A cycle ends when someone who has already picked in it picks again
     rotations = []
     current_rotation = []
-    active_members = set()
 
     for picker_id in picker_sequence:
-        # Check if this picker would cause a repeat BEFORE adding
-        is_repeat = picker_id in active_members
-
-        # Add this picker to current rotation
+        if picker_id in current_rotation:
+            rotations.append(current_rotation)
+            current_rotation = []
         current_rotation.append(picker_id)
-        active_members.add(picker_id)
 
-        # Check if we should end this rotation
-        rotation_size = len(current_rotation)
-        unique_members_in_rotation = len(active_members)
-
-        # End rotation conditions:
-        # 1. We've hit max size
-        # 2. We've seen most members AND rotation is at least minimum size
-        # 3. We're seeing repeats of the same member in this rotation
-
-        should_end_rotation = (
-            rotation_size >= max_rotation_size
-            or (
-                unique_members_in_rotation >= len(unique_pickers) * 0.7
-                and rotation_size >= min_rotation_size
-            )
-            or (is_repeat and rotation_size > min_rotation_size)
-        )
-
-        if should_end_rotation:
-            # If ending due to repeat, don't include the repeat in this rotation
-            if is_repeat and rotation_size > min_rotation_size:
-                current_rotation.pop()  # Remove the duplicate
-
-            rotations.append(current_rotation.copy())
-
-            # Start next rotation with the duplicate if that's why we ended
-            current_rotation = [picker_id] if is_repeat else []
-            active_members = {picker_id} if is_repeat else set()
-
-    # Add the final rotation if it meets minimum size requirement
-    if len(current_rotation) >= min_rotation_size:
-        rotations.append(current_rotation)
-    # If not, add remaining picks to the last rotation if possible
-    elif rotations and current_rotation:
-        rotations[-1].extend(current_rotation)
+    rotations.append(current_rotation)
 
     # Check if all members participate in rotations
     all_participants = set()
@@ -515,112 +466,50 @@ def analyze_rotation(book_sequence, members, group):
 
     non_participating = member_ids - all_participants
 
-    # Analyze the quality of each rotation
-    rotation_qualities = []
+    # Coverage is the share of current members who picked in each cycle
+    enhanced_rotations = []
     for rotation in rotations:
-        # Get unique members in this rotation
-        rotation_members = set(rotation)
-
-        # Calculate balance score (unique members / total picks)
-        balance_score = len(rotation_members) / len(rotation)
-
-        # Calculate coverage (what percentage of all members participated)
-        coverage_score = len(rotation_members) / len(members) if members else 0
-
-        # Detect sub-patterns (members who tend to pick in sequence)
-        sub_patterns = detect_sub_patterns(rotation)
-
-        rotation_qualities.append(
+        coverage = (
+            len(member_ids & set(rotation)) / len(member_ids) if member_ids else 0
+        )
+        enhanced_rotations.append(
             {
-                "rotation": rotation,
-                "balance": balance_score,
-                "coverage": coverage_score,
-                "sub_patterns": sub_patterns,
-                "is_clean": balance_score > 0.9,  # "Clean" means almost no repeats
+                "picks": rotation,
+                "coverage": coverage,
+                "is_complete": coverage == 1,
             }
         )
 
-    # Calculate average metrics
-    avg_balance = (
-        sum(r["balance"] for r in rotation_qualities) / len(rotation_qualities)
-        if rotation_qualities
-        else 0
-    )
-    avg_coverage = (
-        sum(r["coverage"] for r in rotation_qualities) / len(rotation_qualities)
-        if rotation_qualities
-        else 0
+    avg_coverage = sum(r["coverage"] for r in enhanced_rotations) / len(
+        enhanced_rotations
     )
 
-    # Determine overall pattern quality
-    has_pattern = len(rotations) > 1 and avg_balance > 0.6
+    # Judge the pattern on finished cycles; the latest one may still be filling up
+    finished = enhanced_rotations[:-1]
+    finished_coverage = (
+        sum(r["coverage"] for r in finished) / len(finished) if finished else 0
+    )
+    has_pattern = finished_coverage > 0.5
 
     # Generate message based on findings
-    if has_pattern and avg_balance > 0.9:
+    if has_pattern and finished_coverage > 0.9:
         message = "A regular rotation pattern was detected with members taking turns consistently."
-    elif has_pattern and avg_balance > 0.7:
+    elif has_pattern and finished_coverage > 0.7:
         message = "Book picks follow a fairly structured rotation pattern with occasional repeats."
     elif has_pattern:
         message = "Book picks follow a loose rotation pattern, with some members picking more frequently than others."
     else:
         message = "No clear rotation pattern was found. Book picks appear to be ad-hoc rather than following a set order."
 
-    # Create a list of enhanced rotation objects
-    enhanced_rotations = []
-    for i, rotation in enumerate(rotations):
-        enhanced_rotations.append(
-            {
-                "picks": rotation,
-                "balance": rotation_qualities[i]["balance"],
-                "coverage": rotation_qualities[i]["coverage"],
-                "sub_patterns": rotation_qualities[i]["sub_patterns"],
-                "is_clean": rotation_qualities[i]["is_clean"],
-            }
-        )
-
     return {
         "has_pattern": has_pattern,
         "rotations": enhanced_rotations,
         "rotation_count": len(enhanced_rotations),
-        "avg_balance": avg_balance,
         "avg_coverage": avg_coverage,
         "participation_stats": participation_stats,
         "non_participating": list(non_participating),
         "message": message,
     }
-
-
-def detect_sub_patterns(sequence):
-    """Detect common sub-patterns in a sequence (pairs or triplets that repeat)."""
-    if len(sequence) < 4:  # Need at least 4 items to find meaningful sub-patterns
-        return {"pairs": [], "triplets": []}  # Return empty dict instead of empty list
-
-    # Look for pairs that appear multiple times
-    pairs = []
-    for i in range(len(sequence) - 1):
-        pair = (sequence[i], sequence[i + 1])
-        # Check if this pair appears elsewhere in the sequence
-        for j in range(i + 2, len(sequence) - 1):
-            if sequence[j] == pair[0] and sequence[j + 1] == pair[1]:
-                pairs.append(pair)
-                break
-
-    # Look for triplets if sequence is long enough
-    triplets = []
-    if len(sequence) >= 6:
-        for i in range(len(sequence) - 2):
-            triplet = (sequence[i], sequence[i + 1], sequence[i + 2])
-            # Check if this triplet appears elsewhere
-            for j in range(i + 3, len(sequence) - 2):
-                if (
-                    sequence[j] == triplet[0]
-                    and sequence[j + 1] == triplet[1]
-                    and sequence[j + 2] == triplet[2]
-                ):
-                    triplets.append(triplet)
-                    break
-
-    return {"pairs": pairs, "triplets": triplets}
 
 
 def suggest_next_picker(book_sequence, members, group, rotation_analysis=None):
@@ -662,8 +551,10 @@ def suggest_next_picker(book_sequence, members, group, rotation_analysis=None):
                             next_picker_candidates[picks[i + 1]] += 1
 
                 if next_picker_candidates:
+                    # Prefer members who haven't picked yet in the current cycle
                     candidates = sorted(
-                        next_picker_candidates.items(), key=lambda x: x[1], reverse=True
+                        next_picker_candidates.items(),
+                        key=lambda x: (x[0] in rotation_picks, -x[1]),
                     )
 
                     for candidate_id, _ in candidates:

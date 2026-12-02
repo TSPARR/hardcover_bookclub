@@ -2,7 +2,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import BookGroup, get_user_display_name
+from .models import Book, BookGroup, get_user_display_name
+from .views.attribution_analytics import analyze_rotation
 
 
 class DisplayNameTests(TestCase):
@@ -80,3 +81,21 @@ class DisplayNameTests(TestCase):
         )
         group.refresh_from_db()
         self.assertTrue(group.enable_display_names)
+
+
+class RotationCycleTests(TestCase):
+    def test_new_cycle_starts_when_a_member_picks_again(self):
+        users = [User.objects.create_user(username=f"u{i}") for i in range(4)]
+        group = BookGroup.objects.create(name="Cycles")
+        group.members.add(*users)
+        a, b, c, d = (user.id for user in users)
+        picks = [a, b, c, d, b, a, "collective", d, c, a, b]
+        sequence = [(p, Book(), 1, None) for p in picks]
+
+        result = analyze_rotation(sequence, group.members.all(), group)
+
+        self.assertEqual(
+            [r["picks"] for r in result["rotations"]],
+            [[a, b, c, d], [b, a, d, c], [a, b]],
+        )
+        self.assertTrue(result["has_pattern"])

@@ -536,22 +536,6 @@ html.dark-mode .badge-fair {
     margin-top: var(--spacing-lg);
 }
 
-.cycle-pairs {
-    margin-bottom: var(--spacing-md);
-    padding: var(--spacing-md);
-    background: rgba(107, 44, 44, 0.03);
-    border-radius: var(--radius-subtle);
-}
-
-html.dark-mode .cycle-pairs {
-    background: rgba(168, 88, 88, 0.08);
-}
-
-.cycle-pairs .badge {
-    margin-right: var(--spacing-xs);
-    margin-left: 0;
-}
-
 .book-timeline-table .expand-cell {
     width: 40px;
     text-align: center;
