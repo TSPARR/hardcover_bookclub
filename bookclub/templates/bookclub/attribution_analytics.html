@@ -535,16 +535,9 @@
             </div>
         </div>
         <div class="card-body">
-            <div class="alert {% if rotation_analysis.has_pattern %}alert-success{% else %}alert-info{% endif %}">
-                <i class="bi {% if rotation_analysis.has_pattern %}bi-check-circle{% else %}bi-info-circle{% endif %}"></i>
-                {{ rotation_analysis.message }}
-            </div>
-
             {% if rotation_analysis.rotations %}
             <div class="rotation-cycles">
                 <h3 class="section-subtitle">Detected Rotation Cycles</h3>
-                <p class="text-muted">A new cycle starts when a member picks for a second time</p>
-
                 <div class="table-wrapper">
                     <table class="analytics-table collapsible-table" data-show-limit="5">
                         <thead>
@@ -579,6 +572,11 @@
                         <span class="toggle-text">Show More</span>
                     </button>
                 </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                {{ rotation_analysis.message }}
             </div>
             {% endif %}
 
