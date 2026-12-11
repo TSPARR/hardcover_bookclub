@@ -3,7 +3,7 @@ bleach==6.4.0
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
-cryptography==50.0.2
+cryptography==51.0.1
 Django==5.2.19
 django-appconf==1.2.0
 django-cryptography-django5==2.2
