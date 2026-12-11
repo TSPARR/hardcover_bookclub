@@ -715,7 +715,7 @@
     color: rgba(26, 21, 20, 0.5);
 }
 
-.page-empty i {
+.page-empty .empty-icon {
     font-size: 3rem;
     color: rgba(26, 21, 20, 0.2);
     margin-bottom: var(--spacing-md);
@@ -1045,7 +1045,7 @@ html.dark-mode .page-empty {
     color: rgba(197, 205, 217, 0.5);
 }
 
-html.dark-mode .page-empty i {
+html.dark-mode .page-empty .empty-icon {
     color: rgba(197, 205, 217, 0.2);
 }
 

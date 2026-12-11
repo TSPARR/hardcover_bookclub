@@ -93,12 +93,29 @@
     animation: slideInFromLeft 0.5s var(--ease-out-expo) forwards;
 }
 
-.reading-item:nth-child(1) { animation-delay: 0.05s; }
-.reading-item:nth-child(2) { animation-delay: 0.1s; }
-.reading-item:nth-child(3) { animation-delay: 0.15s; }
-.reading-item:nth-child(4) { animation-delay: 0.2s; }
-.reading-item:nth-child(5) { animation-delay: 0.25s; }
-.reading-item:nth-child(n+6) { animation-delay: 0.3s; }
+.reading-item:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.reading-item:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.reading-item:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.reading-item:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+.reading-item:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.reading-item:nth-child(n+6) {
+    animation-delay: 0.3s;
+}
 
 .reading-item:last-child {
     border-bottom: none;
@@ -278,12 +295,29 @@
     animation: slideInFromLeft 0.5s var(--ease-out-expo) forwards;
 }
 
-.group-item:nth-child(1) { animation-delay: 0.05s; }
-.group-item:nth-child(2) { animation-delay: 0.1s; }
-.group-item:nth-child(3) { animation-delay: 0.15s; }
-.group-item:nth-child(4) { animation-delay: 0.2s; }
-.group-item:nth-child(5) { animation-delay: 0.25s; }
-.group-item:nth-child(n+6) { animation-delay: 0.3s; }
+.group-item:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.group-item:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.group-item:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.group-item:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+.group-item:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.group-item:nth-child(n+6) {
+    animation-delay: 0.3s;
+}
 
 .group-item:last-child {
     border-bottom: none;
@@ -372,7 +406,7 @@
     text-align: center;
 }
 
-.empty-state i {
+.empty-state .empty-icon {
     font-size: 4rem;
     color: var(--burgundy);
     opacity: 0.3;
@@ -381,9 +415,12 @@
 }
 
 @keyframes emptyStateFloat {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translateY(0);
     }
+
     50% {
         transform: translateY(-8px);
     }
@@ -491,7 +528,7 @@
         padding: var(--spacing-2xl) var(--spacing-lg);
     }
 
-    .empty-state i {
+    .empty-state .empty-icon {
         font-size: 3rem;
     }
 
