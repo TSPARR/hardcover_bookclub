@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Release 0.9.4
+- Bump idna from 3.20 to 3.21
+- Bump cryptography from 50.0.2 to 51.0.1
+- Bump django from 5.2.19 to 5.2.20
+- Bump packaging from 26.3 to 26.4
+
 ## Release 0.9.3
 - Bump gunicorn from 26.2.0 to 27.0.1
 - Bump certifi from 2026.10.23 to 2026.11.20
