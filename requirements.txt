@@ -11,7 +11,7 @@ djangorestframework==3.18.3
 gunicorn==27.0.1
 idna==3.21
 markdown==3.11.4
-packaging==26.3
+packaging==26.4
 PlexAPI==4.18.3
 pycparser==3.12
 python-dotenv==1.2.4
