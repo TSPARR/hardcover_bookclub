@@ -548,9 +548,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for rotation in rotation_analysis.rotations %}
+                            {% for rotation in rotations_newest_first %}
                             <tr class="collapsible-row" data-row-index="{{ forloop.counter }}">
-                                <td>{{ forloop.counter }}</td>
+                                <td>{{ rotation.number }}</td>
                                 <td>
                                     {% for picker_id in rotation.picks %}
                                     <span class="badge {% if rotation.is_complete %}badge-success{% else %}badge-secondary{% endif %}">

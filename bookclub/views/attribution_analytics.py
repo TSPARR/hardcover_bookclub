@@ -335,6 +335,9 @@ def attribution_analytics(request, group_id):
             "sorted_book_sequence": sorted_book_sequence,
             "has_any_books": has_any_books,
             "rotation_analysis": rotation_analysis,
+            "rotations_newest_first": list(
+                reversed(rotation_analysis.get("rotations", []))
+            ),
             "fairness_metrics": fairness_metrics,
             "next_picker": next_picker,
             "group_rating_stats": group_rating_stats,
@@ -468,12 +471,13 @@ def analyze_rotation(book_sequence, members, group):
 
     # Coverage is the share of current members who picked in each cycle
     enhanced_rotations = []
-    for rotation in rotations:
+    for number, rotation in enumerate(rotations, start=1):
         coverage = (
             len(member_ids & set(rotation)) / len(member_ids) if member_ids else 0
         )
         enhanced_rotations.append(
             {
+                "number": number,
                 "picks": rotation,
                 "coverage": coverage,
                 "is_complete": coverage == 1,
