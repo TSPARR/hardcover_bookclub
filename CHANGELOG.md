@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Release 0.9.5
+- Bump idna from 3.21 to 3.22
+- Bump urllib3 from 2.8.0 to 2.8.1
+- Bump asgiref from 3.13.0 to 3.14.0
+
 ## Release 0.9.4
 - Bump idna from 3.20 to 3.21
 - Bump cryptography from 50.0.2 to 51.0.1
